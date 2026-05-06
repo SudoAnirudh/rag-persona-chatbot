@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: rag-chatbot-api
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: LLM_MODEL
+        value: nvidia/meta/llama3-70b-instruct
+      - key: NVIDIA_API_KEY
+        sync: false
+
+  - type: web
+    name: rag-chatbot-ui
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run chatbot.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: API_URL
+        fromService:
+          type: web
+          name: rag-chatbot-api
+          envVarKey: RENDER_EXTERNAL_URL
